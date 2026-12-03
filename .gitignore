@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+build/
+*.so
+*.o
+.pytest_cache/
+reports/*.png
+.DS_Store
