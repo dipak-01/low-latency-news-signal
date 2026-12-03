@@ -26,12 +26,14 @@ UI_DIR = Path(__file__).resolve().parents[2] / "ui"
 def run_live_stream(params: dict[str, Any]):
     """Generator yielding real-time SSE event dicts as feed items are processed."""
     mode = params.get("mode", "two_tier")
+    backend = params.get("backend", "deepseek_api")
     extra_delay_ms = float(params.get("extra_delay_ms", 0.0))
-    deadline_ms = float(params.get("deadline_ms", 300.0))
+    default_deadline = 1500.0 if backend == "deepseek_api" else 300.0
+    deadline_ms = float(params.get("deadline_ms", default_deadline))
     enable_cache = params.get("enable_cache", "true").lower() == "true"
     playback_speed = max(0.5, float(params.get("speed", 4.0)))
     split = params.get("split", "in_sample")
-    num_events = int(params.get("num_events", 80))
+    num_events = int(params.get("num_events", 40 if backend == "deepseek_api" else 80))
 
     feed = generate_synthetic_feed(
         num_events=num_events,
@@ -42,9 +44,11 @@ def run_live_stream(params: dict[str, Any]):
 
     ring = LockFreeRingBuffer(capacity_pow2=4096)
     clf = FastHeadlineClassifier(escalation_threshold=0.75)
+    model_name = "deepseek-r1:1.5b" if backend == "ollama" else "deepseek-chat"
     llm = StreamingLLMExtractor(
         LLMConfig(
-            backend="calibrated_sim",
+            backend=backend,  # type: ignore[arg-type]
+            model=model_name,
             deadline_ms=deadline_ms,
             enable_prefix_cache=enable_cache,
             enable_early_exit=True,

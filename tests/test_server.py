@@ -4,7 +4,7 @@ from news_signal.server import run_live_stream
 
 
 def test_live_stream_emits_news_market_and_complete() -> None:
-    events = list(run_live_stream({"num_events": "6", "speed": "100", "mode": "two_tier"}))
+    events = list(run_live_stream({"backend": "calibrated_sim", "num_events": "6", "speed": "100", "mode": "two_tier"}))
     types = {e["type"] for e in events}
     assert "news_event" in types
     assert "market_snapshot" in types

@@ -172,6 +172,13 @@
       <p>Live Replay: C++20 SPSC Ring Buffer → Tier-1 Filter → Streaming LLM → Risk → Paper Simulator</p>
     </div>
     <div class="controls">
+      <label>AI Backend
+        <select id="backend">
+          <option value="deepseek_api" selected>DeepSeek API (deepseek-chat)</option>
+          <option value="calibrated_sim">Calibrated Sim (Fast)</option>
+          <option value="ollama">Local Ollama (deepseek-r1:1.5b)</option>
+        </select>
+      </label>
       <label>Mode
         <select id="mode">
           <option value="two_tier" selected>Two-Tier (Hybrid)</option>
@@ -264,13 +271,15 @@
       document.getElementById("tapeBody").innerHTML = "";
       drawChart(pnlHistory);
 
+      const backendVal = document.getElementById("backend").value;
       const q = new URLSearchParams({
+        backend: backendVal,
         mode: document.getElementById("mode").value,
         split: document.getElementById("split").value,
         extra_delay_ms: delayEl.value,
         speed: document.getElementById("speed").value,
         enable_cache: document.getElementById("cache").checked ? "true" : "false",
-        num_events: "80",
+        num_events: backendVal === "deepseek_api" ? "30" : "80",
       });
       es = new EventSource("/stream?" + q.toString());
       startBtn.textContent = "Stop";

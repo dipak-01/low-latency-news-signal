@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal, Optional
 
 from .timing import now_ns
@@ -41,7 +43,7 @@ _FIELD_RE = {
     "t": re.compile(r'"t"\s*:\s*"([A-Z0-9_]+)"'),
     "e": re.compile(r'"e"\s*:\s*"([a-z_]+)"'),
     "d": re.compile(r'"d"\s*:\s*(-?1|0)\b'),
-    "c": re.compile(r'"c"\s*:\s*(0(?:\.\d+)?|1(?:\.0+)?)\b'),
+    "c": re.compile(r'"c"\s*:\s*(0(?:\.\d+)?|1(?:\.0+)?)(?=\s*[,}])'),
 }
 
 
@@ -85,12 +87,31 @@ class IncrementalJsonExtractor:
         )
 
 
+def load_env_key(name: str) -> str:
+    """Read an API key from os.environ or the project .env file."""
+    val = os.environ.get(name, "").strip()
+    if val:
+        return val
+    env_path = Path(__file__).resolve().parents[2] / ".env"
+    if env_path.exists():
+        for line in env_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            if k.strip() == name:
+                return v.strip().strip('"').strip("'")
+    return ""
+
+
 @dataclass(slots=True)
 class LLMConfig:
-    backend: Literal["ollama", "calibrated_sim"] = "calibrated_sim"
-    model: str = "deepseek-r1:1.5b"
+    backend: Literal["deepseek_api", "ollama", "calibrated_sim"] = "calibrated_sim"
+    model: str = "deepseek-chat"
     ollama_url: str = "http://127.0.0.1:11434/api/generate"
-    deadline_ms: float = 250.0
+    deepseek_url: str = "https://api.deepseek.com/chat/completions"
+    api_key: str = ""
+    deadline_ms: float = 1500.0
     fallback_mode: Literal["classifier", "skip"] = "classifier"
     enable_prefix_cache: bool = True
     enable_early_exit: bool = True
@@ -122,9 +143,75 @@ class StreamingLLMExtractor:
         if self.config.enable_prefix_cache:
             self._cached_prefixes.add(self._prefix_hash)
 
+        if self.config.backend == "deepseek_api":
+            return self._extract_deepseek_api(event, tier1_fallback, cache_hit, t_start, deadline_ns)
         if self.config.backend == "ollama":
             return self._extract_ollama(event, tier1_fallback, cache_hit, t_start, deadline_ns)
         return self._extract_calibrated_sim(event, tier1_fallback, cache_hit, t_start, deadline_ns)
+
+    def _extract_deepseek_api(
+        self,
+        event: NewsEvent,
+        tier1_fallback: ExtractedEvent,
+        cache_hit: bool,
+        t_start: int,
+        deadline_ns: int,
+    ) -> tuple[ExtractedEvent, int, int]:
+        api_key = self.config.api_key or load_env_key("DEEPSEEK_API_KEY")
+        if not api_key:
+            return self._on_deadline(event, tier1_fallback, 0)
+
+        payload = json.dumps(
+            {
+                "model": self.config.model,
+                "messages": [
+                    {"role": "system", "content": SYSTEM_PREFIX},
+                    {"role": "user", "content": f"Headline: {event.headline}"},
+                ],
+                "stream": True,
+                "temperature": 0.0,
+                "max_tokens": 48,
+                "response_format": {"type": "json_object"},
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            self.config.deepseek_url,
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+            },
+            method="POST",
+        )
+        parser = IncrementalJsonExtractor()
+        first_tok_ns = 0
+        timeout_s = max(0.2, self.config.deadline_ms / 1000.0)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+                for raw_line in resp:
+                    if now_ns() > deadline_ns:
+                        return self._on_deadline(event, tier1_fallback, first_tok_ns)
+                    line = raw_line.decode("utf-8", errors="ignore").strip()
+                    if not line.startswith("data:"):
+                        continue
+                    data_str = line[5:].strip()
+                    if data_str == "[DONE]":
+                        break
+                    chunk_obj = json.loads(data_str)
+                    choices = chunk_obj.get("choices") or []
+                    if not choices:
+                        continue
+                    tok = choices[0].get("delta", {}).get("content", "")
+                    if tok and first_tok_ns == 0:
+                        first_tok_ns = now_ns()
+                    if tok and parser.feed(tok) and self.config.enable_early_exit:
+                        return parser.build(event.event_id, cache_hit, True), first_tok_ns, now_ns()
+        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+            return self._on_deadline(event, tier1_fallback, first_tok_ns)
+
+        if len(parser.fields) == 4:
+            return parser.build(event.event_id, cache_hit, False), first_tok_ns or now_ns(), now_ns()
+        return self._on_deadline(event, tier1_fallback, first_tok_ns)
 
     def _extract_ollama(
         self,
