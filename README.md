@@ -48,6 +48,10 @@ PYTHONPATH=src .venv/bin/python -m news_signal.server
 # Open http://127.0.0.1:8765
 ```
 
+## Live UI Demo
+
+Watch the live `deepseek-chat` streaming dashboard in action: [assets/demo_live_ui.mp4](assets/demo_live_ui.mp4)
+
 ## Key Results (Measured)
 
 ### 1. Per-Stage Latency (`two_tier`, 200 news events)
