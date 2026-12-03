@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>News-to-Signal Live Harness</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --border: #1f2a3d;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 20px;
+      line-height: 1.4;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .title-block h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
+    .title-block p { font-size: 0.8rem; color: var(--muted); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel);
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.8rem;
+    }
+    .controls label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+    select, input[type="range"] { accent-color: var(--accent); }
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+    }
+    button {
+      background: var(--accent);
+      color: #06101c;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    button.stop { background: var(--red); color: #fff; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    .pipeline-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stage {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .stage.active { border-color: var(--accent); background: #14263b; }
+    .stage .sname { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .stage .slat { font-size: 0.92rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.4fr;
+      gap: 14px;
+    }
+    @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card h2 { font-size: 0.9rem; font-weight: 600; color: var(--text); display: flex; justify-content: space-between; }
+    .card h2 span { font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+    canvas { width: 100%; height: 190px; background: #0d131d; border-radius: 6px; border: 1px solid var(--border); }
+
+    .tickers {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .ticker-box {
+      background: #0d131d;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+    }
+    .ticker-box .sym { font-weight: 700; color: var(--accent); }
+
+    .feed-table-wrap {
+      max-height: 410px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+    th, td { padding: 7px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { position: sticky; top: 0; background: #0d131d; color: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+    .b-long { background: rgba(34,197,94,0.18); color: var(--green); }
+    .b-short { background: rgba(239,68,68,0.18); color: var(--red); }
+    .b-flat { background: rgba(139,155,180,0.18); color: var(--muted); }
+    .b-fast { background: rgba(56,189,248,0.16); color: var(--accent); }
+    .b-llm { background: rgba(167,139,250,0.18); color: var(--purple); }
+    .b-fb { background: rgba(245,158,11,0.18); color: var(--amber); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-block">
+      <h1>Low-Latency News-to-Signal Harness</h1>
+      <p>Live Replay: C++20 SPSC Ring Buffer → Tier-1 Filter → Streaming LLM → Risk → Paper Simulator</p>
+    </div>
+    <div class="controls">
+      <label>Mode
+        <select id="mode">
+          <option value="two_tier" selected>Two-Tier (Hybrid)</option>
+          <option value="tier1_only">Tier-1 Only</option>
+          <option value="tier2_only">Tier-2 LLM Only</option>
+        </select>
+      </label>
+      <label>Split
+        <select id="split">
+          <option value="in_sample" selected>In-Sample</option>
+          <option value="out_of_sample">Out-of-Sample</option>
+        </select>
+      </label>
+      <label>Extra Delay: <strong id="delayLbl">0 ms</strong>
+        <input id="delay" type="range" min="0" max="1500" step="50" value="0" />
+      </label>
+      <label>Speed
+        <select id="speed">
+          <option value="2">2x</option>
+          <option value="4" selected>4x</option>
+          <option value="10">10x</option>
+        </select>
+      </label>
+      <label><input id="cache" type="checkbox" checked /> Prefix Cache</label>
+      <button id="startBtn">Start Live Replay</button>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi"><div class="label">Net PnL (After Costs)</div><div class="val" id="netPnl">$0.00</div><div class="sub" id="grossPnl">Gross: $0.00</div></div>
+    <div class="kpi"><div class="label">Trades / Win Rate</div><div class="val" id="trades">0 / 0%</div><div class="sub" id="sharpe">Sharpe: 0.00</div></div>
+    <div class="kpi"><div class="label">Direction Accuracy</div><div class="val" id="acc">0.0%</div><div class="sub" id="tierSplit">T1: 0 | LLM: 0 | FB: 0</div></div>
+    <div class="kpi"><div class="label">E2E Latency (p50 / p99)</div><div class="val" id="e2eLat">0.0 ms</div><div class="sub" id="ringLat">Ring p50: 0.0 µs</div></div>
+    <div class="kpi"><div class="label">Prefix Cache Hit Rate</div><div class="val" id="cacheRate">0.0%</div><div class="sub" id="progress">Event 0 / 80</div></div>
+  </section>
+
+  <section class="pipeline-bar">
+    <div class="stage" id="st-ingest"><div class="sname">1. Ingest</div><div class="slat" id="lat-ingest">—</div></div>
+    <div class="stage" id="st-ring"><div class="sname">2. C++ Ring</div><div class="slat" id="lat-ring">—</div></div>
+    <div class="stage" id="st-filter"><div class="sname">3. Tier-1 Filter</div><div class="slat" id="lat-filter">—</div></div>
+    <div class="stage" id="st-llm"><div class="sname">4. Tier-2 LLM</div><div class="slat" id="lat-llm">—</div></div>
+    <div class="stage" id="st-risk"><div class="sname">5. Risk Gate</div><div class="slat" id="lat-risk">—</div></div>
+    <div class="stage" id="st-sim"><div class="sname">6. Paper Fill</div><div class="slat" id="lat-sim">—</div></div>
+  </section>
+
+  <section class="main-grid">
+    <div class="card">
+      <h2>Cumulative Net PnL Curve <span id="avgBps">0.00 bps/trade</span></h2>
+      <canvas id="pnlChart" width="600" height="220"></canvas>
+      <h2>Live L1 Market Quotes <span>Simulated Mid</span></h2>
+      <div class="tickers" id="tickers"></div>
+    </div>
+
+    <div class="card">
+      <h2>Live Headline &amp; Signal Tape <span id="streamStatus">Idle</span></h2>
+      <div class="feed-table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Ticker</th><th>Dir</th><th>Tier</th><th>Latency</th><th>Headline</th></tr>
+          </thead>
+          <tbody id="tapeBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    let es = null;
+    let pnlHistory = [0];
+
+    const delayEl = document.getElementById("delay");
+    const delayLbl = document.getElementById("delayLbl");
+    delayEl.addEventListener("input", () => { delayLbl.textContent = delayEl.value + " ms"; });
+
+    const startBtn = document.getElementById("startBtn");
+    startBtn.addEventListener("click", () => {
+      if (es) { stopStream(); return; }
+      startStream();
+    });
+
+    function stopStream() {
+      if (es) { es.close(); es = null; }
+      startBtn.textContent = "Start Live Replay";
+      startBtn.classList.remove("stop");
+      document.getElementById("streamStatus").textContent = "Stopped";
+    }
+
+    function startStream() {
+      pnlHistory = [0];
+      document.getElementById("tapeBody").innerHTML = "";
+      drawChart(pnlHistory);
+
+      const q = new URLSearchParams({
+        mode: document.getElementById("mode").value,
+        split: document.getElementById("split").value,
+        extra_delay_ms: delayEl.value,
+        speed: document.getElementById("speed").value,
+        enable_cache: document.getElementById("cache").checked ? "true" : "false",
+        num_events: "80",
+      });
+      es = new EventSource("/stream?" + q.toString());
+      startBtn.textContent = "Stop";
+      startBtn.classList.add("stop");
+      document.getElementById("streamStatus").textContent = "Streaming live...";
+
+      es.onmessage = (ev) => {
+        const d = JSON.parse(ev.data);
+        if (d.type === "market_snapshot") {
+          updateMetrics(d.metrics);
+          updateQuotes(d.quotes);
+          if (d.closed_pnls && d.closed_pnls.length) {
+            let cum = 0;
+            pnlHistory = [0];
+            for (const p of d.closed_pnls) { cum += p; pnlHistory.push(cum); }
+            drawChart(pnlHistory);
+          }
+        } else if (d.type === "news_event") {
+          onNewsEvent(d);
+        } else if (d.type === "complete") {
+          updateMetrics(d.metrics);
+          document.getElementById("streamStatus").textContent = "Completed";
+          stopStream();
+        }
+      };
+      es.onerror = () => { stopStream(); };
+    }
+
+    function updateMetrics(m) {
+      if (!m) return;
+      const netEl = document.getElementById("netPnl");
+      netEl.textContent = "$" + Number(m.net_pnl).toFixed(2);
+      netEl.className = "val " + (m.net_pnl >= 0 ? "pos" : "neg");
+      document.getElementById("grossPnl").textContent = "Gross: $" + Number(m.gross_pnl).toFixed(2) + " | Costs: $" + Number(m.total_costs).toFixed(2);
+      document.getElementById("trades").textContent = m.trades + " / " + (m.win_rate * 100).toFixed(1) + "%";
+      document.getElementById("sharpe").textContent = "Sharpe: " + Number(m.sharpe).toFixed(2);
+      document.getElementById("avgBps").textContent = Number(m.avg_bps).toFixed(2) + " bps/trade";
+    }
+
+    function updateQuotes(quotes) {
+      const wrap = document.getElementById("tickers");
+      wrap.innerHTML = Object.entries(quotes).map(([sym, q]) =>
+        `<div class="ticker-box"><span class="sym">${sym}</span><span>$${q.mid.toFixed(2)}</span></div>`
+      ).join("");
+    }
+
+    function onNewsEvent(d) {
+      updateMetrics(d.metrics);
+      document.getElementById("acc").textContent = (d.accuracy * 100).toFixed(1) + "%";
+      const tc = d.tier_counts || {};
+      document.getElementById("tierSplit").textContent =
+        `T1: ${tc.fast_classifier || 0} | LLM: ${tc.llm_streaming || 0} | FB: ${tc.deadline_fallback || 0}`;
+      document.getElementById("cacheRate").textContent = (d.cache_hit_rate * 100).toFixed(1) + "%";
+      document.getElementById("progress").textContent = `Event ${d.seq} / ${d.total_events}`;
+
+      const ls = d.latency_summary || {};
+      if (ls.e2e_us) {
+        document.getElementById("e2eLat").textContent =
+          (ls.e2e_us.p50_us / 1000).toFixed(2) + " / " + (ls.e2e_us.p99_us / 1000).toFixed(1) + " ms";
+      }
+      if (ls.ring_us) {
+        document.getElementById("ringLat").textContent = "Ring p50: " + ls.ring_us.p50_us.toFixed(1) + " µs";
+      }
+
+      // Highlight pipeline stages
+      document.getElementById("lat-ingest").textContent = (ls.ingest_us ? ls.ingest_us.p50_us.toFixed(1) : "1.5") + " µs";
+      document.getElementById("lat-ring").textContent = d.ring_us.toFixed(1) + " µs";
+      document.getElementById("lat-filter").textContent = d.filter_us.toFixed(1) + " µs";
+      document.getElementById("lat-llm").textContent = d.llm_ms > 0 ? d.llm_ms.toFixed(1) + " ms" : "bypassed";
+      document.getElementById("lat-risk").textContent = d.approved ? "APPROVED" : d.reject_reason;
+      document.getElementById("lat-sim").textContent = d.approved ? d.e2e_ms.toFixed(2) + " ms" : "—";
+
+      const stLlm = document.getElementById("st-llm");
+      stLlm.classList.toggle("active", d.llm_ms > 0);
+      document.getElementById("st-filter").classList.add("active");
+      document.getElementById("st-ring").classList.add("active");
+
+      const dirBadge = d.direction === 1
+        ? '<span class="badge b-long">LONG</span>'
+        : d.direction === -1
+        ? '<span class="badge b-short">SHORT</span>'
+        : '<span class="badge b-flat">FLAT</span>';
+
+      const tierBadge = d.tier === "fast_classifier"
+        ? '<span class="badge b-fast">TIER-1</span>'
+        : d.tier === "llm_streaming"
+        ? `<span class="badge b-llm">LLM${d.prefix_cache_hit ? "+CACHE" : ""}</span>`
+        : '<span class="badge b-fb">FALLBACK</span>';
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${d.seq}</td>
+        <td><strong>${d.ticker}</strong></td>
+        <td>${dirBadge}</td>
+        <td>${tierBadge}</td>
+        <td>${d.e2e_ms.toFixed(2)} ms</td>
+        <td>${d.headline}</td>
+      `;
+      const body = document.getElementById("tapeBody");
+      body.prepend(tr);
+      if (body.children.length > 50) body.removeChild(body.lastChild);
+    }
+
+    function drawChart(series) {
+      const canvas = document.getElementById("pnlChart");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const minV = Math.min(0, ...series);
+      const maxV = Math.max(100, ...series);
+      const span = Math.max(1, maxV - minV);
+      const pad = 16;
+
+      // Zero line
+      const zeroY = h - pad - ((0 - minV) / span) * (h - 2 * pad);
+      ctx.strokeStyle = "#2b384e";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad, zeroY);
+      ctx.lineTo(w - pad, zeroY);
+      ctx.stroke();
+
+      if (series.length < 2) return;
+      ctx.strokeStyle = series[series.length - 1] >= 0 ? "#22c55e" : "#ef4444";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      series.forEach((v, i) => {
+        const x = pad + (i / (series.length - 1)) * (w - 2 * pad);
+        const y = h - pad - ((v - minV) / span) * (h - 2 * pad);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    // Auto-start on load so user immediately sees live data
+    window.addEventListener("load", startStream);
+  </script>
+</body>
+</html>
