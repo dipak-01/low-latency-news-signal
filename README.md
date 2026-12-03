@@ -42,6 +42,10 @@ PYTHONPATH=src .venv/bin/pytest -v
 
 # 3. Run full experiments (latency profile, tier comparison, delay-decay, OOS backtest)
 .venv/bin/python scripts/run_experiments.py
+
+# 4. Launch the real-time SSE dashboard (supports DeepSeek API via .env, Calibrated Sim, or Ollama)
+PYTHONPATH=src .venv/bin/python -m news_signal.server
+# Open http://127.0.0.1:8765
 ```
 
 ## Key Results (Measured)
