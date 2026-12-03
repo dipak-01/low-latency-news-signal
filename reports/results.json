@@ -1,0 +1,738 @@
+{
+  "in_sample_tiers": {
+    "tier1_only": {
+      "accuracy": {
+        "evaluated": 200,
+        "direction_acc": 0.8,
+        "ticker_acc": 1.0
+      },
+      "sim_metrics": {
+        "trades": 67,
+        "gross_pnl": 5894.52,
+        "net_pnl": 4134.15,
+        "total_costs": 1760.37,
+        "win_rate": 0.9552,
+        "sharpe": 11.948,
+        "avg_bps": 18.79
+      },
+      "latency_summary": {
+        "e2e_us": {
+          "count": 200,
+          "mean_us": 20.75,
+          "p50_us": 19.508,
+          "p99_us": 40.859,
+          "p999_us": 142.343,
+          "max_us": 165.316
+        },
+        "filter_us": {
+          "count": 200,
+          "mean_us": 14.349,
+          "p50_us": 13.25,
+          "p99_us": 29.828,
+          "p999_us": 123.559,
+          "max_us": 145.108
+        },
+        "ingest_us": {
+          "count": 200,
+          "mean_us": 1.378,
+          "p50_us": 1.297,
+          "p99_us": 2.257,
+          "p999_us": 6.199,
+          "max_us": 6.853
+        },
+        "ring_us": {
+          "count": 200,
+          "mean_us": 2.197,
+          "p50_us": 2.135,
+          "p99_us": 3.478,
+          "p999_us": 6.856,
+          "max_us": 7.414
+        },
+        "risk_us": {
+          "count": 200,
+          "mean_us": 2.174,
+          "p50_us": 1.382,
+          "p99_us": 6.478,
+          "p999_us": 7.508,
+          "max_us": 7.624
+        },
+        "sim_us": {
+          "count": 200,
+          "mean_us": 0.66,
+          "p50_us": 0.2,
+          "p99_us": 2.207,
+          "p999_us": 7.211,
+          "max_us": 8.126
+        }
+      },
+      "tier_counts": {
+        "fast_classifier": 200,
+        "llm_streaming": 0,
+        "deadline_fallback": 0,
+        "skipped": 0
+      },
+      "prefix_cache_hits": 0,
+      "early_exits": 0,
+      "deadline_misses": 0
+    },
+    "tier2_only": {
+      "accuracy": {
+        "evaluated": 200,
+        "direction_acc": 0.99,
+        "ticker_acc": 1.0
+      },
+      "sim_metrics": {
+        "trades": 69,
+        "gross_pnl": 5511.79,
+        "net_pnl": 3702.65,
+        "total_costs": 1809.14,
+        "win_rate": 0.942,
+        "sharpe": 11.628,
+        "avg_bps": 16.37
+      },
+      "latency_summary": {
+        "e2e_us": {
+          "count": 200,
+          "mean_us": 101101.348,
+          "p50_us": 95020.414,
+          "p99_us": 300019.308,
+          "p999_us": 300025.038,
+          "max_us": 300025.237
+        },
+        "filter_us": {
+          "count": 200,
+          "mean_us": 15.354,
+          "p50_us": 15.335,
+          "p99_us": 25.394,
+          "p999_us": 29.198,
+          "max_us": 29.988
+        },
+        "ingest_us": {
+          "count": 200,
+          "mean_us": 1.717,
+          "p50_us": 1.613,
+          "p99_us": 4.09,
+          "p999_us": 6.015,
+          "max_us": 6.452
+        },
+        "llm_us": {
+          "count": 200,
+          "mean_us": 101080.366,
+          "p50_us": 95000.326,
+          "p99_us": 300000.31,
+          "p999_us": 300000.321,
+          "max_us": 300000.321
+        },
+        "ring_us": {
+          "count": 200,
+          "mean_us": 2.407,
+          "p50_us": 2.355,
+          "p99_us": 3.545,
+          "p999_us": 4.685,
+          "max_us": 4.769
+        },
+        "risk_us": {
+          "count": 200,
+          "mean_us": 2.437,
+          "p50_us": 1.648,
+          "p99_us": 4.889,
+          "p999_us": 5.785,
+          "max_us": 5.791
+        },
+        "sim_us": {
+          "count": 200,
+          "mean_us": 0.784,
+          "p50_us": 0.23,
+          "p99_us": 2.857,
+          "p999_us": 4.282,
+          "max_us": 4.599
+        }
+      },
+      "tier_counts": {
+        "fast_classifier": 0,
+        "llm_streaming": 194,
+        "deadline_fallback": 6,
+        "skipped": 0
+      },
+      "prefix_cache_hits": 193,
+      "early_exits": 194,
+      "deadline_misses": 6
+    },
+    "two_tier": {
+      "accuracy": {
+        "evaluated": 200,
+        "direction_acc": 0.99,
+        "ticker_acc": 1.0
+      },
+      "sim_metrics": {
+        "trades": 107,
+        "gross_pnl": 9251.16,
+        "net_pnl": 6404.41,
+        "total_costs": 2846.75,
+        "win_rate": 0.9533,
+        "sharpe": 15.054,
+        "avg_bps": 18.0
+      },
+      "latency_summary": {
+        "e2e_us": {
+          "count": 200,
+          "mean_us": 65866.927,
+          "p50_us": 85021.426,
+          "p99_us": 300017.51,
+          "p999_us": 300022.82,
+          "max_us": 300023.956
+        },
+        "filter_us": {
+          "count": 200,
+          "mean_us": 14.977,
+          "p50_us": 14.828,
+          "p99_us": 29.358,
+          "p999_us": 34.595,
+          "max_us": 35.357
+        },
+        "ingest_us": {
+          "count": 200,
+          "mean_us": 1.637,
+          "p50_us": 1.568,
+          "p99_us": 4.078,
+          "p999_us": 5.094,
+          "max_us": 5.1
+        },
+        "llm_us": {
+          "count": 130,
+          "mean_us": 101300.401,
+          "p50_us": 95000.36,
+          "p99_us": 300000.402,
+          "p999_us": 300000.411,
+          "max_us": 300000.411
+        },
+        "ring_us": {
+          "count": 200,
+          "mean_us": 2.441,
+          "p50_us": 2.319,
+          "p99_us": 6.838,
+          "p999_us": 7.723,
+          "max_us": 7.825
+        },
+        "risk_us": {
+          "count": 200,
+          "mean_us": 2.716,
+          "p50_us": 3.316,
+          "p99_us": 5.806,
+          "p999_us": 6.741,
+          "max_us": 6.853
+        },
+        "sim_us": {
+          "count": 200,
+          "mean_us": 0.986,
+          "p50_us": 1.403,
+          "p99_us": 2.815,
+          "p999_us": 5.944,
+          "max_us": 6.492
+        }
+      },
+      "tier_counts": {
+        "fast_classifier": 70,
+        "llm_streaming": 126,
+        "deadline_fallback": 4,
+        "skipped": 0
+      },
+      "prefix_cache_hits": 125,
+      "early_exits": 126,
+      "deadline_misses": 4
+    },
+    "two_tier_no_prefix_cache": {
+      "accuracy": {
+        "evaluated": 200,
+        "direction_acc": 0.99,
+        "ticker_acc": 1.0
+      },
+      "sim_metrics": {
+        "trades": 107,
+        "gross_pnl": 8061.37,
+        "net_pnl": 5214.64,
+        "total_costs": 2846.73,
+        "win_rate": 0.9252,
+        "sharpe": 12.842,
+        "avg_bps": 14.66
+      },
+      "latency_summary": {
+        "e2e_us": {
+          "count": 200,
+          "mean_us": 167116.66,
+          "p50_us": 247021.992,
+          "p99_us": 300018.051,
+          "p999_us": 300022.623,
+          "max_us": 300023.624
+        },
+        "filter_us": {
+          "count": 200,
+          "mean_us": 14.751,
+          "p50_us": 14.678,
+          "p99_us": 22.624,
+          "p999_us": 27.671,
+          "max_us": 27.924
+        },
+        "ingest_us": {
+          "count": 200,
+          "mean_us": 1.672,
+          "p50_us": 1.573,
+          "p99_us": 4.068,
+          "p999_us": 6.323,
+          "max_us": 6.883
+        },
+        "llm_us": {
+          "count": 130,
+          "mean_us": 257069.671,
+          "p50_us": 257000.386,
+          "p99_us": 300000.372,
+          "p999_us": 300000.459,
+          "max_us": 300000.471
+        },
+        "ring_us": {
+          "count": 200,
+          "mean_us": 2.368,
+          "p50_us": 2.284,
+          "p99_us": 4.223,
+          "p999_us": 7.538,
+          "max_us": 7.735
+        },
+        "risk_us": {
+          "count": 200,
+          "mean_us": 2.719,
+          "p50_us": 3.316,
+          "p99_us": 4.263,
+          "p999_us": 5.562,
+          "max_us": 5.771
+        },
+        "sim_us": {
+          "count": 200,
+          "mean_us": 1.009,
+          "p50_us": 1.382,
+          "p99_us": 2.839,
+          "p999_us": 4.771,
+          "max_us": 5.15
+        }
+      },
+      "tier_counts": {
+        "fast_classifier": 70,
+        "llm_streaming": 126,
+        "deadline_fallback": 4,
+        "skipped": 0
+      },
+      "prefix_cache_hits": 0,
+      "early_exits": 126,
+      "deadline_misses": 4
+    },
+    "two_tier_tight_deadline_150ms": {
+      "accuracy": {
+        "evaluated": 200,
+        "direction_acc": 0.99,
+        "ticker_acc": 1.0
+      },
+      "sim_metrics": {
+        "trades": 107,
+        "gross_pnl": 9284.2,
+        "net_pnl": 6437.43,
+        "total_costs": 2846.77,
+        "win_rate": 0.9533,
+        "sharpe": 15.125,
+        "avg_bps": 18.09
+      },
+      "latency_summary": {
+        "e2e_us": {
+          "count": 200,
+          "mean_us": 62276.295,
+          "p50_us": 85021.552,
+          "p99_us": 150020.156,
+          "p999_us": 150031.698,
+          "max_us": 150033.875
+        },
+        "filter_us": {
+          "count": 200,
+          "mean_us": 14.536,
+          "p50_us": 14.558,
+          "p99_us": 20.521,
+          "p999_us": 26.654,
+          "max_us": 26.901
+        },
+        "ingest_us": {
+          "count": 200,
+          "mean_us": 1.763,
+          "p50_us": 1.593,
+          "p99_us": 6.976,
+          "p999_us": 7.545,
+          "max_us": 7.605
+        },
+        "llm_us": {
+          "count": 130,
+          "mean_us": 95777.304,
+          "p50_us": 95000.371,
+          "p99_us": 150000.417,
+          "p999_us": 150000.57,
+          "max_us": 150000.592
+        },
+        "ring_us": {
+          "count": 200,
+          "mean_us": 2.368,
+          "p50_us": 2.315,
+          "p99_us": 4.322,
+          "p999_us": 6.097,
+          "max_us": 6.442
+        },
+        "risk_us": {
+          "count": 200,
+          "mean_us": 2.687,
+          "p50_us": 3.207,
+          "p99_us": 5.045,
+          "p999_us": 8.546,
+          "max_us": 8.556
+        },
+        "sim_us": {
+          "count": 200,
+          "mean_us": 0.941,
+          "p50_us": 1.323,
+          "p99_us": 2.049,
+          "p999_us": 3.262,
+          "max_us": 3.447
+        }
+      },
+      "tier_counts": {
+        "fast_classifier": 70,
+        "llm_streaming": 125,
+        "deadline_fallback": 5,
+        "skipped": 0
+      },
+      "prefix_cache_hits": 125,
+      "early_exits": 125,
+      "deadline_misses": 5
+    }
+  },
+  "delay_decay_curve": [
+    {
+      "extra_delay_ms": 0,
+      "trades": 107,
+      "gross_pnl": 9251.16,
+      "net_pnl": 6404.41,
+      "total_costs": 2846.75,
+      "win_rate": 0.9533,
+      "sharpe": 15.054,
+      "avg_bps": 18.0
+    },
+    {
+      "extra_delay_ms": 10,
+      "trades": 107,
+      "gross_pnl": 9201.19,
+      "net_pnl": 6354.44,
+      "total_costs": 2846.75,
+      "win_rate": 0.9533,
+      "sharpe": 15.094,
+      "avg_bps": 17.86
+    },
+    {
+      "extra_delay_ms": 25,
+      "trades": 107,
+      "gross_pnl": 8944.94,
+      "net_pnl": 6098.19,
+      "total_costs": 2846.75,
+      "win_rate": 0.9533,
+      "sharpe": 14.524,
+      "avg_bps": 17.14
+    },
+    {
+      "extra_delay_ms": 50,
+      "trades": 107,
+      "gross_pnl": 8614.94,
+      "net_pnl": 5768.12,
+      "total_costs": 2846.82,
+      "win_rate": 0.9533,
+      "sharpe": 13.806,
+      "avg_bps": 16.21
+    },
+    {
+      "extra_delay_ms": 100,
+      "trades": 107,
+      "gross_pnl": 7770.33,
+      "net_pnl": 4923.45,
+      "total_costs": 2846.88,
+      "win_rate": 0.9159,
+      "sharpe": 12.533,
+      "avg_bps": 13.84
+    },
+    {
+      "extra_delay_ms": 250,
+      "trades": 107,
+      "gross_pnl": 5757.85,
+      "net_pnl": 2910.77,
+      "total_costs": 2847.08,
+      "win_rate": 0.785,
+      "sharpe": 8.237,
+      "avg_bps": 8.18
+    },
+    {
+      "extra_delay_ms": 500,
+      "trades": 107,
+      "gross_pnl": 3449.32,
+      "net_pnl": 602.25,
+      "total_costs": 2847.07,
+      "win_rate": 0.5421,
+      "sharpe": 1.912,
+      "avg_bps": 1.69
+    },
+    {
+      "extra_delay_ms": 1000,
+      "trades": 107,
+      "gross_pnl": 1137.74,
+      "net_pnl": -1709.63,
+      "total_costs": 2847.37,
+      "win_rate": 0.2897,
+      "sharpe": -4.914,
+      "avg_bps": -4.8
+    },
+    {
+      "extra_delay_ms": 2000,
+      "trades": 107,
+      "gross_pnl": 17.48,
+      "net_pnl": -2829.87,
+      "total_costs": 2847.35,
+      "win_rate": 0.1215,
+      "sharpe": -8.714,
+      "avg_bps": -7.95
+    },
+    {
+      "extra_delay_ms": 5000,
+      "trades": 107,
+      "gross_pnl": 120.24,
+      "net_pnl": -2727.46,
+      "total_costs": 2847.7,
+      "win_rate": 0.2336,
+      "sharpe": -6.221,
+      "avg_bps": -7.66
+    }
+  ],
+  "out_of_sample": {
+    "tier1_only": {
+      "accuracy": {
+        "evaluated": 150,
+        "direction_acc": 0.8067,
+        "ticker_acc": 1.0
+      },
+      "sim_metrics": {
+        "trades": 93,
+        "gross_pnl": 6930.01,
+        "net_pnl": 4684.32,
+        "total_costs": 2245.69,
+        "win_rate": 0.9785,
+        "sharpe": 13.669,
+        "avg_bps": 16.69
+      },
+      "latency_summary": {
+        "e2e_us": {
+          "count": 150,
+          "mean_us": 21.019,
+          "p50_us": 20.514,
+          "p99_us": 42.07,
+          "p999_us": 43.53,
+          "max_us": 43.743
+        },
+        "filter_us": {
+          "count": 150,
+          "mean_us": 13.67,
+          "p50_us": 13.136,
+          "p99_us": 26.719,
+          "p999_us": 28.189,
+          "max_us": 28.294
+        },
+        "ingest_us": {
+          "count": 150,
+          "mean_us": 1.524,
+          "p50_us": 1.393,
+          "p99_us": 3.854,
+          "p999_us": 7.49,
+          "max_us": 8.066
+        },
+        "ring_us": {
+          "count": 150,
+          "mean_us": 2.343,
+          "p50_us": 2.245,
+          "p99_us": 4.165,
+          "p999_us": 4.638,
+          "max_us": 4.699
+        },
+        "risk_us": {
+          "count": 150,
+          "mean_us": 2.656,
+          "p50_us": 3.066,
+          "p99_us": 5.297,
+          "p999_us": 5.991,
+          "max_us": 6.012
+        },
+        "sim_us": {
+          "count": 150,
+          "mean_us": 0.98,
+          "p50_us": 1.282,
+          "p99_us": 2.926,
+          "p999_us": 3.055,
+          "max_us": 3.066
+        }
+      },
+      "tier_counts": {
+        "fast_classifier": 150,
+        "llm_streaming": 0,
+        "deadline_fallback": 0,
+        "skipped": 0
+      }
+    },
+    "two_tier": {
+      "accuracy": {
+        "evaluated": 150,
+        "direction_acc": 1.0,
+        "ticker_acc": 1.0
+      },
+      "sim_metrics": {
+        "trades": 89,
+        "gross_pnl": 6867.6,
+        "net_pnl": 4699.56,
+        "total_costs": 2168.04,
+        "win_rate": 0.9663,
+        "sharpe": 13.443,
+        "avg_bps": 17.34
+      },
+      "latency_summary": {
+        "e2e_us": {
+          "count": 150,
+          "mean_us": 49610.087,
+          "p50_us": 32.858,
+          "p99_us": 300023.971,
+          "p999_us": 300028.992,
+          "max_us": 300029.827
+        },
+        "filter_us": {
+          "count": 150,
+          "mean_us": 15.757,
+          "p50_us": 14.903,
+          "p99_us": 27.206,
+          "p999_us": 28.809,
+          "max_us": 28.966
+        },
+        "ingest_us": {
+          "count": 150,
+          "mean_us": 1.838,
+          "p50_us": 1.609,
+          "p99_us": 4.914,
+          "p999_us": 9.564,
+          "max_us": 10.209
+        },
+        "llm_us": {
+          "count": 69,
+          "mean_us": 107797.548,
+          "p50_us": 100000.421,
+          "p99_us": 300000.44,
+          "p999_us": 300000.477,
+          "max_us": 300000.481
+        },
+        "ring_us": {
+          "count": 150,
+          "mean_us": 2.622,
+          "p50_us": 2.435,
+          "p99_us": 4.599,
+          "p999_us": 8.795,
+          "max_us": 9.528
+        },
+        "risk_us": {
+          "count": 150,
+          "mean_us": 2.851,
+          "p50_us": 3.141,
+          "p99_us": 6.131,
+          "p999_us": 6.437,
+          "max_us": 6.453
+        },
+        "sim_us": {
+          "count": 150,
+          "mean_us": 1.067,
+          "p50_us": 1.317,
+          "p99_us": 2.899,
+          "p999_us": 3.121,
+          "max_us": 3.126
+        }
+      },
+      "tier_counts": {
+        "fast_classifier": 81,
+        "llm_streaming": 66,
+        "deadline_fallback": 3,
+        "skipped": 0
+      }
+    }
+  },
+  "live_ollama_probe": {
+    "model": "deepseek-r1:1.5b",
+    "samples": [
+      {
+        "idx": 0,
+        "headline": "JPM faces probe over data-center power contracts, shares slip",
+        "prefix_cache_hit": false,
+        "early_exited": false,
+        "deadline_missed": true,
+        "ttft_ms": 2002.52,
+        "total_ms": 2002.52,
+        "pred_dir": -1,
+        "true_dir": -1
+      },
+      {
+        "idx": 1,
+        "headline": "META beats top-line estimates yet trims FY27 capex and margin target",
+        "prefix_cache_hit": false,
+        "early_exited": false,
+        "deadline_missed": true,
+        "ttft_ms": 2002.34,
+        "total_ms": 2002.34,
+        "pred_dir": 0,
+        "true_dir": -1
+      },
+      {
+        "idx": 2,
+        "headline": "Regulators clear AMZN strategic partnership without conditions",
+        "prefix_cache_hit": false,
+        "early_exited": false,
+        "deadline_missed": true,
+        "ttft_ms": 2002.55,
+        "total_ms": 2002.55,
+        "pred_dir": 1,
+        "true_dir": 1
+      },
+      {
+        "idx": 3,
+        "headline": "MSFT posts record quarterly free cash flow, beating street",
+        "prefix_cache_hit": false,
+        "early_exited": false,
+        "deadline_missed": true,
+        "ttft_ms": 2002.25,
+        "total_ms": 2002.25,
+        "pred_dir": 1,
+        "true_dir": 1
+      },
+      {
+        "idx": 4,
+        "headline": "AMZN warns of inventory write-down after soft quarter",
+        "prefix_cache_hit": false,
+        "early_exited": false,
+        "deadline_missed": true,
+        "ttft_ms": 2001.95,
+        "total_ms": 2001.95,
+        "pred_dir": -1,
+        "true_dir": -1
+      },
+      {
+        "idx": 5,
+        "headline": "AMZN secures multi-year hyperscaler supply deal",
+        "prefix_cache_hit": false,
+        "early_exited": false,
+        "deadline_missed": true,
+        "ttft_ms": 2001.76,
+        "total_ms": 2001.76,
+        "pred_dir": 1,
+        "true_dir": 1
+      }
+    ]
+  }
+}
